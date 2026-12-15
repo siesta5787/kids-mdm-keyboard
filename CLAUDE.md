@@ -10,8 +10,10 @@ network features and routes into Settings. Built on **Fossify Keyboard**, copied
 commit in this repo is that unmodified copy (minus upstream's `.github/`), so
 `git diff <first commit>` shows every Kids MDM change.
 
-Private repo for now. If it's ever added to kid-phone-server's tracked-app catalog, the server
-can't download release assets from a private repo without a token; make it public first.
+Public since 2026-12-15 (kid-phone-server can only fetch GitHub releases from public repos).
+Phones get it by the parent adding `siesta5787/kids-mdm-keyboard` to the server's app catalog and
+ticking it for a phone; kids-launcher-mdm v0.61.0+ (`KeyboardPolicy`) then makes it the only
+keyboard.
 
 ## Kids MDM changes (keep these when pulling upstream changes)
 
@@ -57,10 +59,12 @@ emoji palette, number-row/long-press accent popups.
   `~/.android-keys/kids-mdm-server/` (its `set-secrets.sh` re-uploads the key to all four repos;
   `../set-repo-secrets.sh` outside this repo does just this one, prompting for the password).
 
-## Launcher integration (not built yet)
+## Launcher integration (kids-launcher-mdm v0.61.0, PR #22)
 
-The keyboard only locks things down once kids-launcher-mdm, as Device Owner, restricts input
-methods with `DevicePolicyManager.setPermittedInputMethods(admin, listOf("com.kidsmdm.keyboard"))`
-(system IMEs stay allowed by Android regardless) and makes it the default. Enabling/selecting
-the IME on a new phone could be done by kid-phone-server's adb setup (`ime enable` /
-`ime set com.kidsmdm.keyboard/org.fossify.keyboard.services.SimpleKeyboardIME`).
+The launcher's `server/KeyboardPolicy.kt` does the locking down whenever this app is installed
+and usable: `setPermittedInputMethods(listOf("com.kidsmdm.keyboard"))`, sets it as the default
+keyboard (`setSecureSetting(DEFAULT_INPUT_METHOD, ...)`), and switches straight back if anything
+else becomes the default (system keyboards can't be blocked by the permitted list). The input
+method id is `com.kidsmdm.keyboard/org.fossify.keyboard.services.SimpleKeyboardIME` - renaming
+the service class changes it (the launcher looks it up by package, so that's fine, but anything
+hardcoding the id would break). See the launcher's CLAUDE.md for the details.
