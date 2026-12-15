@@ -53,8 +53,9 @@ emoji palette, number-row/long-press accent popups.
   `VERSION_CODE` too). Signs with the shared Kids MDM release key from repo secrets
   `RELEASE_KEYSTORE` (base64 PKCS12), `RELEASE_KEYSTORE_PASSWORD`, `RELEASE_KEY_ALIAS` (same names
   as kids-launcher-mdm and kids-mdm-browser), checks the certificate SHA-256, then publishes
-  `kids-mdm-keyboard.apk` as the release asset. `../set-repo-secrets.sh` (outside the repo) sets
-  the secrets; the user runs it.
+  `kids-mdm-keyboard.apk` as the release asset. Secrets were set 2026-12-15 from
+  `~/.android-keys/kids-mdm-server/` (its `set-secrets.sh` re-uploads the key to all four repos;
+  `../set-repo-secrets.sh` outside this repo does just this one, prompting for the password).
 
 ## Launcher integration (not built yet)
 
