@@ -28,7 +28,7 @@ val abiCodes = mapOf("armeabi-v7a" to 1, "arm64-v8a" to 2, "x86" to 3, "x86_64" 
 val abiSplits = providers.gradleProperty("ABI_SPLITS").map(String::toBoolean).getOrElse(false)
 
 base {
-    archivesName = "keyboard-$baseVersionCode"
+    archivesName = "kids-mdm-keyboard"
 }
 
 android {
@@ -89,12 +89,6 @@ android {
         }
     }
 
-    flavorDimensions.add("variants")
-    productFlavors {
-        register("foss")
-        register("gplay")
-    }
-
     splits {
         abi {
             isEnable = abiSplits
@@ -129,7 +123,9 @@ android {
         )
     }
 
-    namespace = project.property("APP_ID").toString()
+    // Kids MDM: the Kotlin/resource namespace stays upstream's org.fossify.keyboard (no mass
+    // rename); only the installed package name (APP_ID) is ours.
+    namespace = "org.fossify.keyboard"
 
     lint {
         checkReleaseBuilds = false
@@ -148,7 +144,7 @@ android {
 
 if (abiSplits) {
     androidComponents {
-        onVariants(selector().withBuildType("release").withFlavor("variants" to "foss")) { variant ->
+        onVariants(selector().withBuildType("release")) { variant ->
             variant.outputs.forEach { output ->
                 val abi = output.filters.find {
                     it.filterType == FilterConfiguration.FilterType.ABI
@@ -158,7 +154,7 @@ if (abiSplits) {
                 val unsignedSuffix =
                     if (output.outputFileName.get().endsWith("-unsigned.apk")) "-unsigned" else ""
                 output.versionCode.set(versionCode)
-                output.outputFileName.set("keyboard-$versionCode-foss${abiSuffix}-release${unsignedSuffix}.apk")
+                output.outputFileName.set("kids-mdm-keyboard-$versionCode${abiSuffix}-release${unsignedSuffix}.apk")
             }
         }
     }
