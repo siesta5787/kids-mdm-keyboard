@@ -67,8 +67,6 @@ class MyKeyboard {
         const val KEYCODE_DELETE = -5
         const val KEYCODE_SPACE = 32
         const val KEYCODE_EMOJI_OR_LANGUAGE = -6
-        const val KEYCODE_POPUP_EMOJI = -7
-        const val KEYCODE_POPUP_SETTINGS = -8
 
         // Key roles for special keys
         const val KEY_ROLE_TOOLS = "tools"

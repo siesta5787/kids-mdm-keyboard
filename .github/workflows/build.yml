@@ -1,0 +1,29 @@
+name: Build
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - name: set up JDK 17
+      uses: actions/setup-java@v4
+      with:
+        java-version: '17'
+        distribution: 'temurin'
+        cache: gradle
+    - name: Build (unsigned release + debug)
+      # No signing key here on purpose: PR builds never see it. Signed builds come from release.yml.
+      run: ./gradlew assembleRelease assembleDebug
+    - name: Upload APKs
+      uses: actions/upload-artifact@v4
+      with:
+        name: kids-mdm-keyboard-${{ github.sha }}
+        path: |
+          app/build/outputs/apk/release/*.apk
+          app/build/outputs/apk/debug/*.apk

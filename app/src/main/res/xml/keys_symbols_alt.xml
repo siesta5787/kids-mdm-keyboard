@@ -77,9 +77,7 @@
             app:keyWidth="15%p" />
         <Key
             app:keyLabel=","
-            app:keyRole="tools"
-            app:keyWidth="10%p"
-            app:popupKeyboard="@xml/popup_tools" />
+            app:keyWidth="10%p" />
         <Key
             app:code="-3"
             app:keyLabel="!?#&amp;"

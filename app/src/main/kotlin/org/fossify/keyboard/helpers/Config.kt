@@ -6,13 +6,16 @@ import org.fossify.keyboard.extensions.isDeviceLocked
 import org.fossify.keyboard.extensions.safeStorageContext
 import java.util.Locale
 
+// Kids MDM: there's no settings screen, so these defaults are what the keyboard always uses.
+// Changed from upstream: vibrate on keypress, popup on keypress and the emoji key (next to the
+// space bar) are off. Emoji stay reachable from the button at the right of the top bar.
 class Config(context: Context) : BaseConfig(context) {
     companion object {
         fun newInstance(context: Context) = Config(context.safeStorageContext)
     }
 
     var vibrateOnKeypress: Boolean
-        get() = prefs.getBoolean(VIBRATE_ON_KEYPRESS, true)
+        get() = prefs.getBoolean(VIBRATE_ON_KEYPRESS, false)
         set(vibrateOnKeypress) = prefs.edit().putBoolean(VIBRATE_ON_KEYPRESS, vibrateOnKeypress).apply()
 
     var soundOnKeypress: Int
@@ -20,7 +23,7 @@ class Config(context: Context) : BaseConfig(context) {
         set(soundOnKeypress) = prefs.edit().putInt(SOUND_ON_KEYPRESS, soundOnKeypress).apply()
 
     var showPopupOnKeypress: Boolean
-        get() = prefs.getBoolean(SHOW_POPUP_ON_KEYPRESS, true)
+        get() = prefs.getBoolean(SHOW_POPUP_ON_KEYPRESS, false)
         set(showPopupOnKeypress) = prefs.edit().putBoolean(SHOW_POPUP_ON_KEYPRESS, showPopupOnKeypress).apply()
 
     var enableSentencesCapitalization: Boolean
@@ -28,7 +31,7 @@ class Config(context: Context) : BaseConfig(context) {
         set(enableCapitalization) = prefs.edit().putBoolean(SENTENCES_CAPITALIZATION, enableCapitalization).apply()
 
     var showEmojiKey: Boolean
-        get() = prefs.getBoolean(SHOW_EMOJI_KEY, true)
+        get() = prefs.getBoolean(SHOW_EMOJI_KEY, false)
         set(showEmojiKey) = prefs.edit().putBoolean(SHOW_EMOJI_KEY, showEmojiKey).apply()
 
     var showLanguageSwitchKey: Boolean

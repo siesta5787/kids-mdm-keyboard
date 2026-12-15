@@ -6,7 +6,6 @@ import android.annotation.SuppressLint
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
-import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -67,15 +66,12 @@ import org.fossify.commons.helpers.HIGHER_ALPHA
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.commons.helpers.isPiePlus
 import org.fossify.keyboard.R
-import org.fossify.keyboard.activities.ManageClipboardItemsActivity
-import org.fossify.keyboard.activities.SettingsActivity
 import org.fossify.keyboard.adapters.ClipsKeyboardAdapter
 import org.fossify.keyboard.adapters.EmojisAdapter
 import org.fossify.keyboard.databinding.ItemEmojiCategoryBinding
 import org.fossify.keyboard.databinding.KeyboardKeyPreviewBinding
 import org.fossify.keyboard.databinding.KeyboardPopupKeyboardBinding
 import org.fossify.keyboard.databinding.KeyboardViewKeyboardBinding
-import org.fossify.keyboard.dialogs.SwitchLanguageDialog
 import org.fossify.keyboard.extensions.clipsDB
 import org.fossify.keyboard.extensions.config
 import org.fossify.keyboard.extensions.getCurrentClip
@@ -98,8 +94,6 @@ import org.fossify.keyboard.helpers.MyKeyboard.Companion.KEYCODE_DELETE
 import org.fossify.keyboard.helpers.MyKeyboard.Companion.KEYCODE_EMOJI_OR_LANGUAGE
 import org.fossify.keyboard.helpers.MyKeyboard.Companion.KEYCODE_ENTER
 import org.fossify.keyboard.helpers.MyKeyboard.Companion.KEYCODE_MODE_CHANGE
-import org.fossify.keyboard.helpers.MyKeyboard.Companion.KEYCODE_POPUP_EMOJI
-import org.fossify.keyboard.helpers.MyKeyboard.Companion.KEYCODE_POPUP_SETTINGS
 import org.fossify.keyboard.helpers.MyKeyboard.Companion.KEYCODE_SHIFT
 import org.fossify.keyboard.helpers.MyKeyboard.Companion.KEYCODE_SPACE
 import org.fossify.keyboard.helpers.MyKeyboard.Companion.KEYCODE_SYMBOLS_MODE_CHANGE
@@ -381,13 +375,11 @@ class MyKeyboardView @JvmOverloads constructor(
                 mOnKeyboardActionListener?.changeInputMethod(im.id, type)
             }
 
-            settingsCog.setOnLongClickListener { context.toast(R.string.settings); true; }
-            settingsCog.setOnClickListener {
+            // Kids MDM: the settings gear is replaced by this emoji button - the keyboard has no settings screen.
+            emojiPaletteOpen.setOnLongClickListener { context.toast(R.string.emojis); true; }
+            emojiPaletteOpen.setOnClickListener {
                 vibrateIfNeeded()
-                Intent(context, SettingsActivity::class.java).apply {
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    context.startActivity(this)
-                }
+                openEmojiPalette()
             }
 
             pinnedClipboardItems.setOnLongClickListener { context.toast(R.string.clipboard); true; }
@@ -435,14 +427,6 @@ class MyKeyboardView @JvmOverloads constructor(
             clipboardManagerClose.setOnClickListener {
                 vibrateIfNeeded()
                 closeClipboardManager()
-            }
-
-            clipboardManagerManage.setOnLongClickListener { context.toast(R.string.manage_clipboard_items); true; }
-            clipboardManagerManage.setOnClickListener {
-                Intent(context, ManageClipboardItemsActivity::class.java).apply {
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    context.startActivity(this)
-                }
             }
 
             emojiPaletteClose.setOnClickListener {
@@ -511,7 +495,7 @@ class MyKeyboardView @JvmOverloads constructor(
                 setLinkTextColor(mTextColor)
             }
 
-            settingsCog.applyColorFilter(mTextColor)
+            emojiPaletteOpen.applyColorFilter(mTextColor)
             pinnedClipboardItems.applyColorFilter(mTextColor)
             clipboardClear.applyColorFilter(mTextColor)
             voiceInputButton.applyColorFilter(mTextColor)
@@ -525,7 +509,6 @@ class MyKeyboardView @JvmOverloads constructor(
             clipboardManagerHolder.background = ColorDrawable(mBackgroundColor)
 
             clipboardManagerClose.applyColorFilter(mTextColor)
-            clipboardManagerManage.applyColorFilter(mTextColor)
 
             clipboardManagerLabel.setTextColor(mTextColor)
             clipboardContentPlaceholder1.setTextColor(mTextColor)
@@ -770,9 +753,7 @@ class MyKeyboardView @JvmOverloads constructor(
                     code in arrayOf(
                         KEYCODE_DELETE,
                         KEYCODE_SHIFT,
-                        KEYCODE_EMOJI_OR_LANGUAGE,
-                        KEYCODE_POPUP_EMOJI,
-                        KEYCODE_POPUP_SETTINGS
+                        KEYCODE_EMOJI_OR_LANGUAGE
                     )
                 ) {
                     key.icon!!.applyColorFilter(textColor)
@@ -1607,29 +1588,15 @@ class MyKeyboardView @JvmOverloads constructor(
         setupStoredClips()
     }
 
-    private fun onSpaceBarLongPressed(): Boolean {
-        return if (!mCursorControlActive) {
-            setCurrentKeyPressed(false)
-            mRepeatKeyIndex = NOT_A_KEY
-            mHandler?.removeMessages(MSG_REPEAT)
-            vibrateIfNeeded()
-            SwitchLanguageDialog(this) {
-                mOnKeyboardActionListener?.reloadKeyboard()
-            }
-            true
-        } else false
-    }
+    // Kids MDM: upstream opened a language picker here (with a link to the settings screen).
+    // Left unhandled, so a long press on the space bar does nothing special.
+    private fun onSpaceBarLongPressed(): Boolean = false
 
     private fun onEmojiOrLanguageLongPressed(): Boolean {
         setCurrentKeyPressed(false)
-        if (context.config.showEmojiKey) {
-            openEmojiPalette()
-        } else {
-            SwitchLanguageDialog(this) {
-                mOnKeyboardActionListener?.reloadKeyboard()
-            }
-        }
-
+        // Kids MDM: upstream opened a language picker (with a link to the settings screen) when
+        // this key was the language switch.
+        openEmojiPalette()
         return true
     }
 
