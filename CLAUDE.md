@@ -36,7 +36,10 @@ keyboard.
   long-press popup (`popup_tools*.xml`: emoji + settings) and an emoji hint icon. Those
   attributes and the popup XMLs are removed, as are `KEYCODE_POPUP_EMOJI`/`KEYCODE_POPUP_SETTINGS`
   and the tools-key code in `SimpleKeyboardIME.constructKeyboard`.
-- **Space bar long press** does nothing (upstream opened `SwitchLanguageDialog`).
+- **Space bar long press** does nothing (upstream opened `SwitchLanguageDialog`), and **sliding on
+  the space bar no longer moves the cursor** (v0.1.1, at the user's request - too easy to trigger
+  by mistake): `MyKeyboardView`'s ACTION_DOWN sets `mLastSpaceMoveX = 0` instead of `-1`, so the
+  ACTION_MOVE cursor branch never runs.
   `onEmojiOrLanguageLongPressed` only opens the emoji palette.
 - Kotlin/resource namespace stays `org.fossify.keyboard` (no mass rename); only `APP_ID` in
   `gradle.properties` is ours. The `foss`/`gplay` flavors are removed (Commons supplies

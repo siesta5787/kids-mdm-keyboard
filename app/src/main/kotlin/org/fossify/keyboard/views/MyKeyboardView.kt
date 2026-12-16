@@ -1422,7 +1422,10 @@ class MyKeyboardView @JvmOverloads constructor(
                     mHandler!!.sendMessageDelayed(msg, REPEAT_START_DELAY.toLong())
                     // if the user long presses space bar, move the cursor after swiping left/right
                     if (mKeys[mCurrentKey].code == KEYCODE_SPACE) {
-                        mLastSpaceMoveX = -1
+                        // Kids MDM: upstream set -1 here, which arms sliding on the space bar to
+                        // move the cursor (ACTION_MOVE only does that while it's non-zero). Too
+                        // easy to trigger by accident, so it's never armed.
+                        mLastSpaceMoveX = 0
                         mCursorControlActive = false
                     } else {
                         repeatKey()
