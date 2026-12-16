@@ -13,6 +13,7 @@ removed:
   only component is the input method service.
 - No long-press menu on the comma key (emoji + settings), no language picker on space-bar long
   press, no settings link from Android's keyboard settings.
+- Sliding on the space bar doesn't move the cursor.
 - The settings gear in the top bar is an emoji button instead.
 - Fixed settings (Fossify's defaults except: emoji key next to the space bar off, popup on
   keypress off, vibrate on keypress off).
